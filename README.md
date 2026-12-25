@@ -37,9 +37,12 @@ Training on multi-step rollouts of the model's own soft predictions smeared the 
 | Behaviour cloning | 66% | 0% |
 | Latent world model + planning | 14% | 0% |
 | **Pixel world model + planning** | **100%** | **68%** |
+| Ensemble of 3 pixel models + disagreement penalty | 100% | 50% |
 | Planner with the *true* simulator (upper bound) | 100% | 100% |
 
-**Diagnostic:** imagined 6-step rollouts rank real-safe plans above real-crash plans with **AUC 0.977**. The latent model, by comparison, only reached AUC 0.62 for crash prediction at 4 steps.
+**Diagnostic (plan ranking):** imagined 6-step rollouts rank real-safe plans above real-crash plans with **AUC 0.977 on common scenarios and 0.944 on held-out rare ones**, against 0.67 for the latent model.
+
+**Negative result:** the ensemble with a disagreement penalty did *worse* on rare scenarios (50% vs 68%). A likely cause is that the penalty also punishes plans the models agree are risky in different ways, which makes the planner too cautious in tight gaps. Testing that needs the penalty weight swept and more seeds.
 
 ## What this does and doesn't show
 
@@ -47,7 +50,7 @@ Training on multi-step rollouts of the model's own soft predictions smeared the 
 - **Gap to the oracle (68% vs 100%):** the remaining failures come from the world model, not the planner, because the same planner with the true simulator solves every case.
 - **Doesn't show:** anything about real images, partial observability or learned perception at scale. The world is deliberately tiny so each failure can be traced to a cause.
 - **Next experiments:**
-  - Ensembles with a disagreement penalty (in progress).
+  - Sweep the disagreement weight and run more seeds.
   - Uncertainty-aware car-position sampling instead of argmax.
   - Fine-tuning the world model on its own imagined failures.
 
